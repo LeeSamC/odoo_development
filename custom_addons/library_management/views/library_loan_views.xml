@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+    <record id="library_loan_list" model="ir.ui.view">
+        <field name="name">library.loan.list</field>
+        <field name="model">library.loan</field>
+
+        <field name="arch" type="xml">
+            <list decoration-danger="overdue_days > 0 and state == 'borrowed'" decoration-success="state == 'returned'">
+                <field name="name"/>
+                <field name="book_id"/>
+                <field name="member_id"/>
+                <field name="borrow_date"/>
+                <field name="due_date"/>
+                <field name="overdue_days"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    
+    <record id="library_loan_form" model="ir.ui.view">
+        <field name="name">library.loan.form</field>
+        <field name="model">library.loan</field>
+
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button 
+                        name="action_borrow"
+                        type="object"
+                        string="Borrow Book"
+                        class="oe_highlight"
+                        invisible="state != 'draft'"
+                    />
+
+                    <button
+                        name="action_return"
+                        type="object"
+                        string="Return Book"
+                        class="oe_highlight"
+                        invisible="state != 'borrowed'" 
+                    />
+
+                    <field
+                        name="state"
+                        widget="statusbar"
+                        readonly="1"
+                        statusbar_visible="draft,borrowed,returned"
+                    />
+
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="book_id" readonly="state != 'draft'"/>
+                            <field name="member_id" readonly="state != 'draft'"/>
+                        </group>
+
+                        <group>
+                            <field name="borrow_date" readonly="state != 'draft'" />
+                            <field name="due_date" readonly="state != 'draft'" />
+                            <field name="return_date"/>
+                            <field name="overdue_days"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+
+        </field>
+    </record>
+
+    <record id="library_loan_calendar" model="ir.ui.view">
+        <field name="name">library.loan.calendar</field>
+        <field name="model">library.loan</field>
+
+        <field name="arch" type="xml">
+            <calendar
+                string="Library Loans"
+                date_start="borrow_date"
+                date_stop="due_date"
+                color="member_id"
+                quick_create="0"
+            >
+                <field name="name" />
+                <field name="book_id"/>
+                <field name="member_id" />
+
+            </calendar>
+        </field>
+
+    </record>
+
+    <record id="action_library_loans" model="ir.actions.act_window">
+        <field name="name">Loans</field>
+        <field name="res_model">library.loan</field>
+        <field name="view_mode">list,form,calendar</field>
+    </record>
+
+    <menuitem
+        id="menu_library_loans"
+        name="Loans"
+        parent="menu_library_root"
+        action="action_library_loans"
+        sequence="40"/>
+</odoo>
