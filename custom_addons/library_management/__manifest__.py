@@ -9,6 +9,7 @@
     "category": "Services",
     "depends": ["base"],
     "data": [
+        "security/library_security.xml",
         "security/ir.model.access.csv",
         "views/library_book_views.xml",
         "views/library_author_views.xml",
