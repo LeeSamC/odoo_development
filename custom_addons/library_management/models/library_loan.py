@@ -183,3 +183,40 @@ class LibraryLoan(models.Model):
         for loan in self:
             if loan.state != "draft":
                 raise UserError("Only draft loans can be deleted")
+
+
+    _inherit = [
+        "mail.thread",
+        "mail.activity.mixin"
+    ]
+
+    @api.model
+    def _cron_remind_overdue_loans(self):
+        today = fields.Date.context_today(self)
+
+        overdue_loans = self.search([
+            ("state", "=", "borrowed"),
+            ("due_date", "<", today)
+        ])
+
+        for loan in overdue_loans:
+            existing_reminders = loan.activity_ids.filtered(
+                lambda activity:
+                    activity.summary == "Overdue library loan"
+            )
+
+            if existing_reminders:
+                continue
+
+            assigned_user = loan.create_uid
+
+            if not assigned_user.active:
+                assigned_user = self.env.user
+
+            loan.activity_schedule(
+                "mail.mail_activity_data_todo",
+                user_id = assigned_user.id,
+                summary = "Overdue library loan",
+                note = f"Please follow up on {loan.name}.",
+                date_deadline = today
+            )
