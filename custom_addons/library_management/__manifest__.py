@@ -7,7 +7,7 @@
     """,
     "author": "Lee Sam Chong",
     "category": "Services",
-    "depends": ["base", "mail"],
+    "depends": ["base", "mail", "web"],
     "data": [
         "security/library_security.xml",
         "security/ir.model.access.csv",
@@ -16,7 +16,8 @@
         "views/library_category_views.xml",
         "views/library_loan_views.xml",
         "data/library_sequence.xml",
-        "data/library_cron.xml"
+        "data/library_cron.xml",
+        "reports/library_loan_report.xml"
     ],
     "installable": True,
     "application": True,
