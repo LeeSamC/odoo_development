@@ -156,6 +156,6 @@
         
     </record>
 
-    <menuitem id="menu_library_root" name="Library" sequence="10"/>
+    <menuitem id="menu_library_root" name="Library" groups="library_management.group_library_user" sequence="10"/>
     <menuitem id="menu_library_books" name="Books" parent="menu_library_root" action="action_library_books" sequence="10"/>
 </odoo>
