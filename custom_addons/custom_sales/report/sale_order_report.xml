@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_saleorder_document_inherit_priority" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//div[@id='informations']" position="inside">
+            <strong>Priority</strong>
+            <div t-field="doc.priority"/>
+        </xpath>
+    </template>
+
+</odoo>
