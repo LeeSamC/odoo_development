@@ -50,10 +50,10 @@ class SaleOrder(models.Model):
                     ("Enter a Customer Reference before confirming the order")
                 )
 
-            if order.current_id.compare_amounts(order.amount_total, minimum_total) < 0:
+            if order.currency_id.compare_amounts(order.amount_total, minimum_total) < 0:
                 raise UserError(
                     (
-                        "The order total must be at least %(minimum).2f"
+                        "The order total must be at least %(minimum).2f "
                         "%(currency)s before confirmation"
                     )
                     % {
