@@ -17,8 +17,17 @@
         "views/library_loan_views.xml",
         "data/library_sequence.xml",
         "data/library_cron.xml",
-        "reports/library_loan_report.xml"
+        "reports/library_loan_report.xml",
+        "views/library_dashboard_views.xml"
     ],
+
+    "assets": {
+        "web.assets_backend": [
+            "library_management/static/src/js/library_dashboard.js",
+            "library_management/static/src/xml/library_dashboard.xml",
+        ]
+    },
+
     "installable": True,
     "application": True,
     "license": "LGPL-3"
