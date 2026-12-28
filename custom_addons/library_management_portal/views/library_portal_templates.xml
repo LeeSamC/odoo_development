@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_home_library" name="Library links on portal home" inherit_id="portal.portal_my_home">
+
+        <xpath expr="//div[@id='portal_common_category']" position="inside">
+            <t groups="base.group_portal,library_management.group_library_user">
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="title">Library Catalog</t>
+                    <t t-set="text">
+                        Browse books and check availability
+                    </t>
+
+                    <t t-set="url" t-value="'/my/library/books'"/>
+
+                    <t t-set="config_card" t-value="True"/>
+
+                </t>
+
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="title">My Library Loans</t>
+                    <t t-set="text">
+                        View your borrowing history and due dates
+                    </t>
+                    <t
+                        t-set="url"
+                        t-value="'/my/library/loans'"
+                    />
+                    <t t-set="config_card" t-value="True"/>
+                </t>
+            </t>
+        </xpath>
+        
+    </template>
+
+    <template id="portal_library_navigation" name="Library navigation">
+        <nav class="d flex flex-wrap gap-2 mb-4" aria-label="Library navigation">
+            <a href="/my/home" class="btn btn-outline-secondary">
+                My Account
+            </a>
+
+            <a
+                href="/my/library/books"
+                class="btn btn-outline-primary"
+            >
+                Book Catalog
+            </a>
+
+            <a
+                href="/my/library/loans"
+                class="btn btn-outline-primary"
+            >
+                My Loans
+            </a>
+        </nav>
+    </template>
+
+    <template id="portal_books" name="Library book catalog">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+
+            <t t-call="library_management_portal.portal_library_navigation"/>
+
+            <h1 class="mb-4">Book Catalog</h1>
+
+            <form
+                action="/my/library/books"
+                method="get"
+                class="mb-4"
+            >
+                <label for="library_search" class="form-label">
+                    Search by title or ISBN
+                </label>
+
+                <div class="input-group">
+                    <input
+                        id="library_search"
+                        type="search"
+                        name="search"
+                        class="form-control"
+                        t-att-value="search"
+                        placeholder="Enter a title or ISBN"
+                        maxlength="100"
+                    />
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        Search
+                    </button>
+
+                    <a
+                        href="/my/library/books"
+                        class="btn btn-outline-secondary"
+                    >
+                        Clear
+                    </a>
+                </div>
+            </form>
+
+            <div t-if="not books" class="alert alert-info">
+                No books found.
+            </div>
+
+            <div t-else="" class="row g-3">
+                <t t-foreach="books" t-as="book">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <article class="card h-100">
+                            <div class="card-body">
+
+                                <h2 class="h5">
+                                    <span t-field="book.name"/>
+                                </h2>
+
+                                <p t-if="book.author_id">
+                                    Author:
+                                    <span t-field="book.author_id.name"/>
+                                </p>
+
+                                <p t-if="book.isbn">
+                                    ISBN:
+                                    <span t-field="book.isbn"/>
+                                </p>
+
+                                <p t-if="book.description">
+                                    <span t-field="book.description"/>
+                                </p>
+
+                                <span
+                                    t-if="book.available"
+                                    class="badge text-bg-success"
+                                >
+                                    Available
+                                </span>
+
+                                <span
+                                    t-else=""
+                                    class="badge text-bg-secondary"
+                                >
+                                    On loan
+                                </span>
+
+                            </div>
+                        </article>
+                    </div>
+                </t>
+            </div>
+
+            <div class="d-flex justify-content-center mt-4">
+                <t t-call="portal.pager"/>
+            </div>
+
+        </t>
+    </template>
+
+    <template id="portal_loans" name="My library loans">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+
+            <t t-call="library_management_portal.portal_library_navigation"/>
+
+            <h1 class="mb-4">My Library Loans</h1>
+
+            <div t-if="not loans" class="alert alert-info">
+                You do not have any library loans yet.
+            </div>
+
+            <div t-else="" class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Reference</th>
+                            <th scope="col">Book</th>
+                            <th scope="col">Borrow Date</th>
+                            <th scope="col">Due Date</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr t-foreach="loans" t-as="loan">
+                            <td>
+                                <a
+                                    t-attf-href="/my/library/loans/{{ loan.id }}"
+                                >
+                                    <span t-field="loan.name"/>
+                                </a>
+                            </td>
+
+                            <td>
+                                <span t-field="loan.book_id.name"/>
+                            </td>
+
+                            <td>
+                                <span t-field="loan.borrow_date"/>
+                            </td>
+
+                            <td>
+                                <span t-field="loan.due_date"/>
+                            </td>
+
+                            <td>
+                                <span t-field="loan.state"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-center mt-4">
+                <t t-call="portal.pager"/>
+            </div>
+
+        </t>
+    </template>
+
+    <template id="portal_loan_detail" name="Library loan details">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+
+            <t t-call="library_management_portal.portal_library_navigation"/>
+
+            <h1 class="mb-4">
+                Loan <span t-field="loan.name"/>
+            </h1>
+
+            <div
+                t-if="loan.state == 'borrowed' and loan.overdue_days > 0"
+                class="alert alert-warning"
+            >
+                This book is overdue by
+                <span t-field="loan.overdue_days"/>
+                day(s).
+            </div>
+
+            <dl class="row">
+                <dt class="col-sm-3">Book</dt>
+                <dd class="col-sm-9">
+                    <span t-field="loan.book_id.name"/>
+                </dd>
+
+                <dt class="col-sm-3">Status</dt>
+                <dd class="col-sm-9">
+                    <span t-field="loan.state"/>
+                </dd>
+
+                <dt class="col-sm-3">Borrow Date</dt>
+                <dd class="col-sm-9">
+                    <span t-field="loan.borrow_date"/>
+                </dd>
+
+                <dt class="col-sm-3">Due Date</dt>
+                <dd class="col-sm-9">
+                    <span t-field="loan.due_date"/>
+                </dd>
+
+                <dt class="col-sm-3">Return Date</dt>
+                <dd class="col-sm-9">
+                    <span
+                        t-if="loan.return_date"
+                        t-field="loan.return_date"
+                    />
+                    <span t-else="">Not returned</span>
+                </dd>
+            </dl>
+
+            <a
+                href="/my/library/loans"
+                class="btn btn-secondary"
+            >
+                Back to My Loans
+            </a>
+
+        </t>
+    </template>
+
+</odoo>
