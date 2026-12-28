@@ -85,3 +85,83 @@ class LibraryCustomerPortal(CustomerPortal):
             "library_management_portal.portal_books",
             values,
         )
+
+    @http.route(
+        [
+            "/my/library/loans",
+            "/my/library/loans/page/<int:page>",
+        ],
+        type="http",
+        auth="user",
+        website=True,
+        methods=["GET"],
+    )
+    def library_loans(self, page=1, **kwargs):
+        self._check_library_access()
+
+        Loan = request.env["library.loan"]
+
+        domain = self._get_own_loan_domain()
+
+        pager = portal_pager(
+            url="/my/library/loans",
+            total=Loan.search_count(domain),
+            page=page,
+            step=20
+        )
+
+        loans = Loan.search(
+            domain,
+            order="create_date desc, id desc",
+            limit=20,
+            offset=pager["offset"],
+        )
+
+        values = self._prepare_portal_layout_values()
+
+        values.update({
+            "page_name": "library_loans",
+            "loans": loans,
+            "pager": pager
+        })
+
+        return request.render(
+            "library_management_portal.portal_loans",
+            values
+        )
+
+    @http.route(
+        "/my/library/loans/<int:loan_id>",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["GET"],
+    )
+    def library_loan_detail(self, loan_id, **kwargs):
+        self._check_library_access()
+
+        domain = self._get_own_loan_domain()
+
+        domain.append(
+            ("id", "=", loan_id)
+        )
+
+        loan = request.env["library.loan"].search(
+            domain,
+            limit=1
+        )
+
+        if not loan:
+            raise NotFound()
+
+        values = self._prepare_portal_layout_values()
+
+        values.update({
+            "page_name": "library_loan_detail",
+            "loan": loan
+        })
+
+        return request.render(
+            "library_management_portal.portal_loan_detail",
+            values,
+        )
