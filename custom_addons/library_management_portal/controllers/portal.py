@@ -40,7 +40,6 @@ class LibraryCustomerPortal(CustomerPortal):
         methods=["GET"],
     )
     def library_books(self, page=1,search="", **kwargs):
-        self._check_library_access()
 
         Book = request.env["library.book"]
 
@@ -65,25 +64,34 @@ class LibraryCustomerPortal(CustomerPortal):
             url_args={"search":search}
         )
 
-        books = Book.search(
+        records = Book.search(
             domain,
             order="name asc, id asc",
             limit=12,
             offset=pager["offset"]
         )
 
-        values = self._prepare_portal_layout_values()
+        books = [
+            {
+                "id": book.id,
+                "name": book.name,
+                "isbn": book.isbn,
+                "description": book.description,
+                "author": book.author_id.name,
+                "available": book.available,
+            }
 
-        values.update({
-            "page_name": "library_books",
-            "books": books,
-            "search": search,
-            "pager": pager
-        })
+            for book in records
+        ]
 
         return request.render(
             "library_management_portal.portal_books",
-            values,
+            {
+                "books": books,
+                "search": search,
+                "pager":pager,
+                "is_guest": request.env.user._is_public(),
+            }
         )
 
     @http.route(
@@ -164,4 +172,59 @@ class LibraryCustomerPortal(CustomerPortal):
         return request.render(
             "library_management_portal.portal_loan_detail",
             values,
+        )
+
+    @http.route(
+        "/library/books/<int:book_id>/borrow",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["GET", "POST"],
+        csrf=True
+    )
+    def library_request_loan(self, book_id, **kwargs):
+        self._check_library_access()
+
+        book = request.env["library.book"].sudo().search(
+            [
+                ("id", "=", book_id),
+                ("active", "=", True),
+                ("available", "=", True),
+            ],
+            limit=1,
+        )
+
+        if not book:
+            raise NotFound()
+
+        if request.httprequest.method == "POST":
+            member = request.env.user.partner_id
+
+            Loan = request.env["library.loan"].sudo()
+
+            existing = Loan.search(
+                [
+                    ("book_id", "=", book.id),
+                    ("member_id", "=", member.id),
+                    ("state", "in", ["draft", "borrowed"]),
+                ],
+                limit=1,
+            )
+
+            if not existing:
+                Loan.create({
+                    "book_id": book.id,
+                    "member_id": member.id
+                })
+
+            return request.redirect("/my/library/loans")
+
+        return request.render(
+            "library_management_portal.portal_request_loan",
+            {
+                "book": {
+                    "id": book.id,
+                    "name": book.name
+                }
+            }
         )
