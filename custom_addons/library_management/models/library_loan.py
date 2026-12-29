@@ -210,7 +210,7 @@ class LibraryLoan(models.Model):
 
             assigned_user = loan.create_uid
 
-            if not assigned_user.active:
+            if not assigned_user.active or assigned_user.share:
                 assigned_user = self.env.user
 
             loan.activity_schedule(
