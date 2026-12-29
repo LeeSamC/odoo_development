@@ -11,7 +11,7 @@
                         Browse books and check availability
                     </t>
 
-                    <t t-set="url" t-value="'/my/library/books'"/>
+                    <t t-set="url" t-value="'/library/books'"/>
 
                     <t t-set="config_card" t-value="True"/>
 
@@ -40,7 +40,7 @@
             </a>
 
             <a
-                href="/my/library/books"
+                href="/library/books"
                 class="btn btn-outline-primary"
             >
                 Book Catalog
@@ -55,102 +55,152 @@
         </nav>
     </template>
 
-    <template id="portal_books" name="Library book catalog">
-        <t t-call="portal.portal_layout">
-            <t t-set="no_breadcrumbs" t-value="True"/>
+    <template id="portal_books" name="Public library catalog">
+        <t t-call="webfrontend_layout">
+            <div id="wrap">
+                <div class="container py-4">
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <t t-if="is_guest">
+                            <a
+                                href="/web/login?redirect=/library/books"
+                                class="btn btn-outline-pimary" 
+                            >
+                                Login
+                            </a>
 
-            <t t-call="library_management_portal.portal_library_navigation"/>
+                            <a
+                                href="/web/signup?redirect=/library/books"
+                                class="btn btn-primary"
+                            >
+                                Register
+                            </a>
+                        </t>
 
-            <h1 class="mb-4">Book Catalog</h1>
-
-            <form
-                action="/my/library/books"
-                method="get"
-                class="mb-4"
-            >
-                <label for="library_search" class="form-label">
-                    Search by title or ISBN
-                </label>
-
-                <div class="input-group">
-                    <input
-                        id="library_search"
-                        type="search"
-                        name="search"
-                        class="form-control"
-                        t-att-value="search"
-                        placeholder="Enter a title or ISBN"
-                        maxlength="100"
-                    />
-
-                    <button
-                        type="submit"
-                        class="btn btn-primary"
-                    >
-                        Search
-                    </button>
-
-                    <a
-                        href="/my/library/books"
-                        class="btn btn-outline-secondary"
-                    >
-                        Clear
-                    </a>
-                </div>
-            </form>
-
-            <div t-if="not books" class="alert alert-info">
-                No books found.
-            </div>
-
-            <div t-else="" class="row g-3">
-                <t t-foreach="books" t-as="book">
-                    <div class="col-12 col-md-6 col-lg-4">
-                        <article class="card h-100">
-                            <div class="card-body">
-
-                                <h2 class="h5">
-                                    <span t-field="book.name"/>
-                                </h2>
-
-                                <p t-if="book.author_id">
-                                    Author:
-                                    <span t-field="book.author_id.name"/>
-                                </p>
-
-                                <p t-if="book.isbn">
-                                    ISBN:
-                                    <span t-field="book.isbn"/>
-                                </p>
-
-                                <p t-if="book.description">
-                                    <span t-field="book.description"/>
-                                </p>
-
-                                <span
-                                    t-if="book.available"
-                                    class="badge text-bg-success"
-                                >
-                                    Available
-                                </span>
-
-                                <span
-                                    t-else=""
-                                    class="badge text-bg-secondary"
-                                >
-                                    On loan
-                                </span>
-
-                            </div>
-                        </article>
+                        <a
+                            t-else=""
+                            href="/my/library/loans"
+                            class="btn btn-outline-primary"
+                        >
+                            My Loans
+                        </a>
                     </div>
-                </t>
-            </div>
 
-            <div class="d-flex justify-content-center mt-4">
-                <t t-call="portal.pager"/>
-            </div>
+                    <h1 class="mb-4">Library Books</h1>
 
+                    <form
+                        action="/library/books"
+                        method="get"
+                        class="mb-4"
+                    >
+                        <label
+                            for="library_search"
+                            class="form-label"
+                        >
+                            Search by title or ISBN
+                        </label>
+                        
+                        <div class="input-group">
+                            <input
+                                id="library_search"
+                                type="search"
+                                name="search"
+                                class="form-control"
+                                t-att-value="search"
+                                maxlength="100"
+                            />
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary"
+                            >   
+                                Search
+                            </button>
+
+                            <a
+                                href="/library/books"
+                                class="btn btn-outline-secondary"
+                            >
+                                Clear
+                            </a>
+                        </div>
+
+                    </form>
+
+                    <div
+                        t-if="not books"
+                        class="alert alert-info"
+                    >
+                        No books found
+                    </div>
+
+                    <div t-else="" class="row g-3">
+                        <t t-foreach="books" t-as="book">
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <article class="card h-100">
+                                    <div class="card-body">
+
+                                        <h2 class="h5">
+                                            <t t-out="book['name']"/>
+                                        </h2>
+
+                                        <p t-if="book['author']">
+                                            Author:
+                                            <t t-out="book['author']"/>
+                                        </p>
+
+                                        <p t-if="book['isbn']">
+                                            ISBN:
+                                            <t t-out="book['isbn']"/>
+                                        </p>
+
+                                        <p t-if="book['description']">
+                                            <t t-out="book['description']"/>
+                                        </p>
+
+                                        <t t-if="book['available']">
+                                            <p>
+                                                <span
+                                                    class="badge text-bg-success"
+                                                >
+                                                    Available
+                                                </span>
+                                            </p>
+
+                                            <a
+                                                t-if="is_guest"
+                                                t-attf-href="/web/login?redirect=/library/books/{{ book['id'] }}/borrow"
+                                                class="btn btn-outline-primary"
+                                            >
+                                                Log in or register to request
+                                            </a>
+
+                                            <a
+                                                t-else=""
+                                                t-attf-href="/library/books/{{ book['id'] }}/borrow"
+                                                class="btn btn-primary"
+                                            >
+                                                Request loan
+                                            </a>
+                                        </t>
+
+                                        <span
+                                            t-else=""
+                                            class="badge text-bg-secondary"
+                                        >
+                                            On loan
+                                        </span>
+
+                                    </div>
+                                </article>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div class="d-flex justify-content-center mt-4">
+                        <t t-call="portal.pager"/>
+                    </div>
+                </div>
+            </div>
         </t>
     </template>
 
@@ -271,6 +321,53 @@
             >
                 Back to My Loans
             </a>
+
+        </t>
+    </template>
+
+    <template id="portal_request_loan" name="Confirm library loan request">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+
+            <h1>Request a Book</h1>
+
+            <p class="mt-3">
+                You are requesting:
+                <strong>
+                    <t t-out="book['name']"/>
+                </strong>
+            </p>
+
+            <p>
+                An employee will confirm the loan when
+                you collect the book
+            </p>
+
+            <form
+                t-attf-action="/library/books/{{ book['id'] }}/borrow"
+                method="post"
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    t-att-value="request.csrf_token()"
+                />
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    Confirm Request
+                </button>
+
+                <a
+                    href="/library/books"
+                    class="btn btn-outline-secondary"
+                >
+                    Cancel
+                </a>
+
+            </form>
 
         </t>
     </template>
