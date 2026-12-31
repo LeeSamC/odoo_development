@@ -31,17 +31,17 @@ class LibraryCustomerPortal(CustomerPortal):
 
     @http.route(
         [
-            "/my/library/books",
-            "/my/library/books/page/<int:page>",
+            "/library/books",
+            "/library/books/page/<int:page>",
         ],
         type="http",
-        auth="user",
+        auth="public",
         website=True,
         methods=["GET"],
     )
     def library_books(self, page=1,search="", **kwargs):
 
-        Book = request.env["library.book"]
+        Book = request.env["library.book"].sudo()
 
         search = (search or "").strip()[:100]
 
@@ -57,7 +57,7 @@ class LibraryCustomerPortal(CustomerPortal):
             ]
 
         pager = portal_pager(
-            url="/my/library/books",
+            url="/library/books",
             total=Book.search_count(domain),
             page=page,
             step=12,
