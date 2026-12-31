@@ -37,7 +37,7 @@
 
         <field name="name">
             Librarians: loans created by external users
-        </field>
+        </field>       
 
         <field
             name="model_id"
