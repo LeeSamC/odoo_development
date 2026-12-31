@@ -12,7 +12,7 @@
         "security/ir.model.access.csv",
         "views/library_portal_templates.xml"
     ],
-    "instalable": True,
+    "installable": True,
     "application": False,
     "license": "LGPL-3",
 }
